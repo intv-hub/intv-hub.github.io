@@ -176,6 +176,7 @@ dialog{margin:auto;border-radius:18px;max-width:560px;max-height:86dvh}#toast{bo
 @media (min-width:1080px) and (max-width:1399px){.hw.two .hs .k3 b{font-size:22px!important}}
 .ltl{display:flex;flex-wrap:wrap}.ltl span+span:before{content:"";display:inline-block;width:3px;height:3px;margin:0 .62em;vertical-align:.28em;background:var(--m)}
 :focus{outline:0}.inp:focus,.sr input:focus{box-shadow:inset 0 0 0 1.5px var(--n8)}.body b{display:inline-block;margin-top:12px}.body b:first-child{margin-top:0}
+.lgr{gap:12px;margin-top:12px;min-height:36px;align-items:center}.lgr .lgd{margin:0;flex:1}.rf{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rf .i{width:16px;height:16px}.rf.on .i{animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.bst{display:grid;gap:6px;font-weight:600;margin:4px 0 18px}.bdl .mt{margin-bottom:4px}.bdc{align-items:flex-start}.bdc .body{margin:2px 0 0}.bdc .lk{flex:none}.btn[disabled]{opacity:.55}
 
 
 #edge{display:none}.sa #edge{display:block;position:fixed;top:0;left:0;right:0;z-index:10;box-sizing:border-box;height:calc(env(safe-area-inset-top,0px) + 12px);background-color:#00205B;background-clip:text;-webkit-background-clip:text;pointer-events:none}
@@ -193,7 +194,7 @@ dialog{margin:auto;border-radius:18px;max-width:560px;max-height:86dvh}#toast{bo
 <label for="lid">아이디<input class="inp" id="lid" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>
 <label for="lpw">비밀번호<span class="pwf"><input class="inp" id="lpw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button type="button" id="lsh" aria-label="비밀번호 보이기" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l4-4.500 6-2.500 6 2.500 4 4.500-4 4.500-6 2.500-6-2.500zM10 10h4v4h-4z"/><path class="of" d="M4 20 20 4"/></svg></button></span></label>
 <p id="le" role="alert"></p>
-<label class="ck"><input type="checkbox" id="lkp">로그인 유지</label><p id="lks" hidden>함께 쓰는 기기에서는 켜지 마세요.</p>
+<label class="ck"><input type="checkbox" id="lkp">로그인 유지</label><p id="lks" hidden>함께 쓰는 기기에서는 꺼 주세요.</p>
 <button class="btn" id="lb">로그인</button></div></form></section></div></main>
 <nav id="nav" aria-label="주 메뉴"></nav>
 </div>
@@ -246,14 +247,29 @@ const run=async(tag,raw,file)=>{
   rpt(p){set(`rpt/${p}`,{p})},unr(p){rm(`rpt/${p}`)},ansRep(x,t){x.ans=t},
   async look(v){if($('#dlg').open)$('#dlg').close();const n=++seq;let d=me.db;if(v!=w){const s=await db.doc('slices/'+v).get().catch(()=>null);if(!s?.exists)return toast('이 사람의 숫자를 불러오지 못했습니다.');d=cp(s.data())}if(n!=seq||!live)return;X.view=v!=w;S.who=v;DB=d;start()},
   out(){ls.del(KEY);stop_();history.replaceState(null,'',location.pathname+location.search);show()}};
+ /* 구글 연결: 캘린더를 지금 읽어 오고 건의 게시판을 저장한다. c.api.u가 비어 있으면 쓰지 않는다 */
+ const hxs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),hm=async(t,k)=>hxs(await crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',te.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']),te.encode(t))),my=await hm('board',bu(raw)),mo=hxs(await crypto.subtle.digest('SHA-256',te.encode(my)));
+ const post=async(op,b,k)=>{const t=Date.now(),s=JSON.stringify({...b,o:mo}),r=await fetch(c.api.u,{method:'POST',body:JSON.stringify({op,t,b:s,m:await hm(op+'|'+t+'|'+s,k)}),signal:AbortSignal.timeout?.(30000)});if(!r.ok)throw Error('net');return r.json()};
+ const call=async(op,b={})=>{const k=me.b2||c.api.k;let j=await post(op,b,k);if(!j.ok&&j.e=='key'&&me.b0){await post('keys',{k1:c.api.k,k2:me.b2},me.b0);j=await post(op,b,k)}if(!j.ok)throw Error(j.e||'err');return j};
+ const nrm=t=>String(t).toLowerCase().replace(/[^0-9a-z가-힣]/g,''),sim=(a,b)=>{a=nrm(a);b=nrm(b);const G=t=>{const m=[];for(let i=0;i<t.length-1;i++)m.push(t.slice(i,i+2));return m},x=G(a),y=G(b),n=Math.min(x.length,y.length);if(!n)return a==b?1:0;let h=0;for(const q of x){const i=y.indexOf(q);if(i>=0){h++;y.splice(i,1)}}return h/n};
+ const gcat=t=>/마감/.test(t)?'마감':/교육|설명회|웨비나|webinar|workshop|training|OJT/i.test(t)?'교육':/학회|학술|심포지엄|symposium|congress|summit|camp|20\d\d/i.test(t)?'학회':'팀';
+ /* 아침에 다듬어 둔 일정(이름, 분류)은 그대로 쓰고, 구글에서 그 뒤에 바뀐 날짜와 새 일정과 지운 일정만 반영한다 */
+ const merge=(ev,cs)=>{const ft=Date.parse((X.ft||'2000-01-01')+'T07:00:00+09:00'),lo=new Date(Date.now()-28*864e5+9*36e5).toISOString().slice(0,10),L=ev.map(x=>({...x})),O=feedEv,cl=e=>e.g=='공통'?['CVI','PVI']:[e.g=='CC'?'CVI':e.g],R=[],M=[];
+  for(const e of O){const C=L.filter(x=>cl(e).includes(x.g)&&x.s==e.date&&sim(e.title,x.n)>=.5).sort((a,b)=>sim(e.title,b.n)-sim(e.title,a.n));if(C.length){for(const x of C)x.z=1;const x=C[0];R.push(x.u>ft?{...e,end:x.e,time:x.t||(x.e==e.end?e.time:''),loc:x.l||e.loc}:e)}else M.push(e)}
+  for(const e of M){if(e.date<lo||!cl(e).every(g=>cs.includes(g))){R.push(e);continue}const x=L.find(x=>!x.z&&x.u>ft&&cl(e).includes(x.g)&&sim(e.title,x.n)>=.8);if(x){x.z=1;R.push({...e,date:x.s,end:x.e,time:x.t,loc:x.l||e.loc})}}
+  const N={};for(const x of L)if(!x.z&&x.u>ft){const k=x.s+nrm(x.n);if(N[k]){if(N[k].g!=x.g)N[k].g='공통'}else N[k]={id:'l'+k,title:x.n,g:x.g,cat:gcat(x.n),date:x.s,end:x.e,time:x.t,loc:x.l,memo:'',url:''}}
+  return[...R,...Object.values(N)]};
+ let feedEv=F.ev||[];
+ const sync=async man=>{if(!c.api?.u||X.view||X.busy)return;X.busy=1;X.syncAt=Date.now();if(man)app?.render();let er='';try{const j=await call('sync',{cal:1,bd:1});if(!live)return;if(j.cs?.length)base.ev=merge(j.ev,j.cs).map(x=>({...x,gc:1}));X.bd=j.bd;X.liveAt=Date.now();fill()}catch(e){er=e.message=='time'?'휴대폰의 날짜와 시간이 맞는지 확인해 주세요.':'구글에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주세요.'}X.busy=0;if(!live)return;app?.render();if(man)toast(er||'캘린더와 게시판을 새로 가져왔습니다.')};
+ Object.assign(X,{api:!!c.api?.u,bd:[],staff:!!me.b2,liveAt:0,syncAt:0,busy:0,sync,async send(op,b){if(X.view){toast('다른 사람의 화면을 보는 중에는 저장할 수 없습니다.');throw 0}let j;try{j=await call(op,{...b,n:me.name,r:me.r||ROLE,k:my})}catch(e){toast(e.message=='gone'?'이미 지워진 글입니다.':e.message=='no'?'이 작업은 할 수 없습니다.':'저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.');throw e}X.bd=j.bd;app?.render()}});
  const start=()=>{const U=app?.U;app?.stop();X.U=U;fill();app=window.__boot(DB,X);$('#main').scrollTop=0},refresh=()=>{if(!live)return;fill();app?.render()};
  stop_=()=>{live=0;for(const f of on1)f();app?.stop();app=null;stop_=()=>{}};
  try{const s=ls.get(LK);if(s)own=await open_(uk,JSON.parse(s))}catch{}
- start();
- let t0=Date.now();const again=async()=>{if(!live||document.hidden||Date.now()-t0<18e5||X.view||db||$('#dlg').open||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;t0=Date.now();
+ start();sync();
+ let t0=Date.now();const again=async()=>{if(live&&!document.hidden&&Date.now()-X.syncAt>3e5)sync();if(!live||document.hidden||Date.now()-t0<18e5||X.view||db||$('#dlg').open||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;t0=Date.now();
   let o,n,z;try{[o,n,z]=await Promise.all([`u/${tag}.json`,'c.json','a.json'].map(getJ))}catch{return}if(!live||$('#dlg').open)return;if(!o){ls.del(KEY);stop_();return show('이 계정은 더 이상 쓸 수 없습니다. 마케팅에 알려 주세요.')}
   if(z.iv!=aiv&&ls.get(KEY))return location.reload();if(o.iv==file.iv&&n.iv==civ)return;
-  try{const m=await open_(uk,o),k=await imp(ub(m.ck)),x=await open_(k,n);file=o;civ=n.iv;me.db=DB=m.db;Object.assign(c,x);X.stock=x.stock||null;X.ft=x.feed?.t||'';base.news=(x.feed?.news||[]).map(e=>({...e,nt:1}));base.ev=(x.feed?.ev||[]).map(e=>({...e,gc:1}));S.papers=x.feed?.papers||[];const y=$('#main').scrollTop;start();$('#main').scrollTop=y;toast('새 내용으로 바뀌었습니다.')}catch{ls.del(KEY);stop_();show('다시 로그인해 주세요.')}};
+  try{const m=await open_(uk,o),k=await imp(ub(m.ck)),x=await open_(k,n);file=o;civ=n.iv;me.db=DB=m.db;me.b2=m.b2;me.b0=m.b0;Object.assign(c,x);X.stock=x.stock||null;X.ft=x.feed?.t||'';base.news=(x.feed?.news||[]).map(e=>({...e,nt:1}));base.ev=(x.feed?.ev||[]).map(e=>({...e,gc:1}));S.papers=x.feed?.papers||[];feedEv=x.feed?.ev||[];X.api=!!c.api?.u;sync();const y=$('#main').scrollTop;start();$('#main').scrollTop=y;toast('새 내용으로 바뀌었습니다.')}catch{ls.del(KEY);stop_();show('다시 로그인해 주세요.')}};
  document.addEventListener('visibilitychange',again);on1.push(()=>document.removeEventListener('visibilitychange',again));
  if(me.admin&&window.claude?.use)(async()=>{const use=n=>window.claude.use(n).catch(()=>null),[d,u]=await Promise.all([use('db'),use('user')]);if(!live||!d||!u||!await u.isOwner())return;uid=await u.id();db=d;X.owner=X.edit=X.sh=true;
   const pr=db.doc(`data/users/${uid}/hub`).onSnapshot(s=>{if(s.exists)own=cp(s.data());if(!s.metadata.fromCache)got.me=1;refresh()},()=>{});on1.push(pr);
@@ -267,7 +283,7 @@ const glow=()=>{const c=$('#login canvas');if(!c)return;const g=c.getContext('2d
    for(let z=0;z<3;z++){let u=N[z];u+=(T[z]-u)*a;u+=(M[z]-u)*m;d[o+z]=u+(a+m>.004?n:0)}d[o+3]=255}g.putImageData(I,0,0)};
  const ro=new ResizeObserver(()=>c.isConnected?draw():ro.disconnect());ro.observe(c);draw()};
 const show=(msg='')=>{$('#app').dataset.t='login';document.documentElement.classList.remove('kp');$('#main').innerHTML=login;glow();$('#nav').innerHTML=$('#top').innerHTML='';$('#vb').hidden=true;$('#le').textContent=msg;
- $('#lsh').onclick=()=>{const b=$('#lsh'),on=b.getAttribute('aria-pressed')!='true',p=$('#lpw');p.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보이기')};$('#lkp').onchange=e=>$('#lks').hidden=!e.target.checked;
+ $('#lsh').onclick=()=>{const b=$('#lsh'),on=b.getAttribute('aria-pressed')!='true',p=$('#lpw');p.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보이기')};{const k=$('#lkp');k.onchange=()=>$('#lks').hidden=!k.checked;k.checked=!!navigator.standalone||matchMedia('(display-mode: standalone),(pointer: coarse)').matches;k.onchange()}
  $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb'),er=t=>{$('#le').textContent=t;b.disabled=false;b.textContent='로그인'};b.disabled=true;b.textContent='확인하는 중';$('#le').textContent='';
   if(!crypto.subtle||!window.DecompressionStream)return er('이 브라우저에서는 열 수 없습니다. Safari나 Chrome을 최신 버전으로 업데이트해 주세요.');
   const id=$('#lid').value,pw=$('#lpw').value,keep=$('#lkp').checked;let tag,o,raw;
