@@ -250,7 +250,7 @@ const run=async(tag,raw,file)=>{
  /* 구글 연결: 캘린더를 지금 읽어 오고 건의 게시판을 저장한다. c.api.u가 비어 있으면 쓰지 않는다 */
  const hxs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),hm=async(t,k)=>hxs(await crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',te.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']),te.encode(t))),my=await hm('board',bu(raw)),mo=hxs(await crypto.subtle.digest('SHA-256',te.encode(my)));
  const post=async(op,b,k)=>{const t=Date.now(),s=JSON.stringify({...b,o:mo}),r=await fetch(c.api.u,{method:'POST',body:JSON.stringify({op,t,b:s,m:await hm(op+'|'+t+'|'+s,k)}),signal:AbortSignal.timeout?.(30000)});if(!r.ok)throw Error('net');return r.json()};
- const call=async(op,b={})=>{const k=me.b2||c.api.k;let j=await post(op,b,k);if(!j.ok&&j.e=='key'&&me.b0){await post('keys',{k1:c.api.k,k2:me.b2},me.b0);j=await post(op,b,k)}if(!j.ok)throw Error(j.e||'err');return j};
+ const call=async(op,b={})=>{const k=me.b2||c.api.k;let j=await post(op,b,k);if(!j.ok&&j.e=='key'&&me.b0){await post('keys',{k0:me.b0,k1:c.api.k,k2:me.b2},me.b0);j=await post(op,b,k)}if(!j.ok)throw Error(j.e||'err');return j};
  const nrm=t=>String(t).toLowerCase().replace(/[^0-9a-z가-힣]/g,''),sim=(a,b)=>{a=nrm(a);b=nrm(b);const G=t=>{const m=[];for(let i=0;i<t.length-1;i++)m.push(t.slice(i,i+2));return m},x=G(a),y=G(b),n=Math.min(x.length,y.length);if(!n)return a==b?1:0;let h=0;for(const q of x){const i=y.indexOf(q);if(i>=0){h++;y.splice(i,1)}}return h/n};
  const gcat=t=>/마감/.test(t)?'마감':/교육|설명회|웨비나|webinar|workshop|training|OJT/i.test(t)?'교육':/학회|학술|심포지엄|symposium|congress|summit|camp|20\d\d/i.test(t)?'학회':'팀';
  /* 아침에 다듬어 둔 일정(이름, 분류)은 그대로 쓰고, 구글에서 그 뒤에 바뀐 날짜와 새 일정과 지운 일정만 반영한다 */
