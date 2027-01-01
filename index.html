@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="referrer" content="no-referrer">
 <style>
 /* Navy, white, mint와 navy 농도만 사용. 민트는 강조(목표 초과분, 오늘과 임박, 알림)에만 쓴다 */
@@ -175,9 +175,14 @@ dialog{margin:auto;border-radius:18px;max-width:560px;max-height:86dvh}#toast{bo
 @media (min-width:1080px) and (max-width:1279px){.hw.two{grid-template-columns:200px 200px minmax(0,1fr);gap:0 24px}.two .big{font-size:44px!important}}
 @media (min-width:1080px) and (max-width:1399px){.two .hs .k3 b{font-size:22px!important}}
 
-#app:not([data-t=login])::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#00205B;z-index:5}
-</style></head><body>
-<script>try{if(localStorage.getItem("intv-hub-key"))document.documentElement.className="kp"}catch(e){}</script>
+
+#edge{display:none}.sa #edge{display:block;position:fixed;top:0;left:0;right:0;z-index:10;box-sizing:border-box;height:calc(env(safe-area-inset-top,0px) + 12px);background-color:#00205B;background-clip:text;-webkit-background-clip:text;pointer-events:none}
+.sa #edge:before{content:"";display:block;height:env(safe-area-inset-top,0px);background:#00205B}
+.sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}.sa:has(#app[data-t=login]){background:#00205B}.sa:has(#app[data-t=login]) body{background:#00205B}
+.sa .lp canvas{-webkit-mask-image:linear-gradient(transparent env(safe-area-inset-top,0px),#000 calc(env(safe-area-inset-top,0px) + 120px));mask-image:linear-gradient(transparent env(safe-area-inset-top,0px),#000 calc(env(safe-area-inset-top,0px) + 120px))}
+</style>
+<script>if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("sa")</script></head><body><div id="edge" aria-hidden="true"></div>
+<script>try{if(localStorage.getItem("intv-hub-key"))document.documentElement.classList.add("kp")}catch(e){}</script>
 <div id="app" data-t="login">
 <header id="top"></header><div id="vb" role="status" hidden></div>
 <main id="main" tabindex="-1"><div class="pg">
@@ -197,7 +202,7 @@ dialog{margin:auto;border-radius:18px;max-width:560px;max-height:86dvh}#toast{bo
 /* 로그인: 비밀번호로 만든 열쇠가 본인 파일(u/…)의 개인 열쇠를 풀고, 개인 열쇠가 숫자와 공용 열쇠를, 공용 열쇠가 화면(a.json)과 공용 자료(c.json)를 푼다.
    비밀번호는 저장하거나 보내지 않는다. 관리자 계정이 소유자의 Claude에서 열렸을 때만 공용 저장소(db)에도 연결한다 */
 {
-const SALT='27842059b7c4520253eececf63fbd11b',KEY='intv-hub-key',$=s=>document.querySelector(s),login=$('#main').innerHTML,te=new TextEncoder(),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt()),bu=b=>{let s='';for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s)},hx=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)),cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
+const SALT='39bf81a8e33891bcd0b7a1ac11fa2a33',KEY='intv-hub-key',$=s=>document.querySelector(s),login=$('#main').innerHTML,te=new TextEncoder(),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt()),bu=b=>{let s='';for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s)},hx=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)),cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return 1}catch{return 0}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']),dec=async(k,o)=>crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},k,ub(o.d));
 const open_=async(k,o)=>JSON.parse(await new Response(new Blob([await dec(k,o)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
@@ -253,7 +258,7 @@ const glow=()=>{const c=$('#login canvas');if(!c)return;const g=c.getContext('2d
   for(let j=0,o=0;j<h;j++)for(let i=0;i<w;i++,o+=4){const X=i/k,Y=j/k,a=Math.min(1,f(X,Y,W,cy,R*2.07,R*1.68,1.1)*.85+f(X,Y,W*.3,-R*.3,R*1.1,R*.7,1)*.3),m=f(X,Y,W*1.04,cy,R*1.38,R*1.12,1.12)*.95;s=s*16807%2147483647;const n=(s/2147483647-.5)*2;
    for(let z=0;z<3;z++){let u=N[z];u+=(T[z]-u)*a;u+=(M[z]-u)*m;d[o+z]=u+(a+m>.004?n:0)}d[o+3]=255}g.putImageData(I,0,0)};
  const ro=new ResizeObserver(()=>c.isConnected?draw():ro.disconnect());ro.observe(c);draw()};
-const show=(msg='')=>{$('#app').dataset.t='login';document.documentElement.className='';$('#main').innerHTML=login;glow();$('#nav').innerHTML=$('#top').innerHTML='';$('#vb').hidden=true;$('#le').textContent=msg;
+const show=(msg='')=>{$('#app').dataset.t='login';document.documentElement.classList.remove('kp');$('#main').innerHTML=login;glow();$('#nav').innerHTML=$('#top').innerHTML='';$('#vb').hidden=true;$('#le').textContent=msg;
  $('#lsh').onclick=()=>{const b=$('#lsh'),on=b.getAttribute('aria-pressed')!='true',p=$('#lpw');p.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보이기')};$('#lkp').onchange=e=>$('#lks').hidden=!e.target.checked;
  $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb'),er=t=>{$('#le').textContent=t;b.disabled=false;b.textContent='로그인'};b.disabled=true;b.textContent='확인하는 중';$('#le').textContent='';
   if(!crypto.subtle||!window.DecompressionStream)return er('이 브라우저에서는 열 수 없습니다. Safari나 Chrome을 최신 버전으로 업데이트해 주세요.');
@@ -264,7 +269,7 @@ const show=(msg='')=>{$('#app').dataset.t='login';document.documentElement.class
   try{await run(tag,raw,o);ent();if(keep)ls.set(KEY,JSON.stringify({tag,k:bu(raw)}))}catch(x){console.error(x);stop_();show('화면을 불러오지 못했습니다. 새로 고침한 뒤 다시 로그인해 주세요.')}}};
 /* PC에 앱으로 설치했을 때의 아이콘 (icon.png) */
 if(window.claude?.use)(async()=>{try{const d=await window.claude.use('desktop');if(!d?.app?.dock)return;const b=await(await fetch('icon.png')).blob();await d.app.dock.setIcon(await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)}))}catch(e){console.warn('icon',e?.message)}})();
-const ent=()=>{const a=$('#app');document.documentElement.className='';a.classList.add('ent');setTimeout(()=>a.classList.remove('ent'),600)};
+const ent=()=>{const a=$('#app');document.documentElement.classList.remove('kp');a.classList.add('ent');setTimeout(()=>a.classList.remove('ent'),600)};
 const kept=ls.get(KEY);if(!kept)show();else(async()=>{try{const{tag,k}=JSON.parse(kept),o=await getJ(`u/${tag}.json`);if(!o)throw 0;await run(tag,ub(k),o);ent()}catch(e){stop_();const net=e?.message=='net'||e instanceof TypeError;if(!net)ls.del(KEY);show(net?'연결하지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.':'다시 로그인해 주세요.')}})();
 }
 </script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap">
